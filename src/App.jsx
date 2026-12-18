@@ -1,47 +1,51 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { products } from "./data/products";
 import ProductCard from "./components/ProductCard";
 import CompareBar from "./components/CompareBar";
 import CompareTable from "./components/CompareTable";
-import ".";
+import useLocalStorage from "./hooks/useLocalStorage";
+
+const MAX_COMPARE = 3;
 
 export default function App() {
-  const [compareList, setCompareList] = useState(
-    JSON.parse(localStorage.getItem("compare")) || []
+  /* Saved ids are re-resolved against the catalogue, so a stale or corrupt
+     entry in localStorage can never put a ghost product in the table. */
+  const [savedIds, setSavedIds] = useLocalStorage("compare-ids", []);
+  const compareList = useMemo(
+    () => (Array.isArray(savedIds) ? savedIds : []).map((id) => products.find((p) => p.id === id)).filter(Boolean),
+    [savedIds]
   );
   const [search, setSearch] = useState("");
-  const [dark, setDark] = useState(() => {
-    return localStorage.getItem("theme") === "dark";
-  });
+  const [theme, setTheme] = useLocalStorage("theme", null);
+  const [notice, setNotice] = useState("");
+  const tableRef = useRef(null);
 
-  useEffect(() => {
-    localStorage.setItem("compare", JSON.stringify(compareList));
-  }, [compareList]);
+  const dark =
+    theme === null ? window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false : theme === "dark";
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
-    localStorage.setItem("theme", dark ? "dark" : "light");
   }, [dark]);
 
-  // Auto-scroll to comparison table when 2 products are selected
   useEffect(() => {
-    if (compareList.length === 2) {
-      setTimeout(() => {
-        const table = document.getElementById("comparison-table");
-        if (table) table.scrollIntoView({ behavior: "smooth", block: "center" });
-      }, 200);
-    }
-  }, [compareList.length]);
+    if (!notice) return undefined;
+    const timer = setTimeout(() => setNotice(""), 3000);
+    return () => clearTimeout(timer);
+  }, [notice]);
 
   const toggleCompare = (product) => {
-    const exists = compareList.find((p) => p.id === product.id);
-
-    if (exists) {
-      setCompareList(compareList.filter((p) => p.id !== product.id));
+    if (savedIds.includes(product.id)) {
+      setSavedIds(savedIds.filter((id) => id !== product.id));
+    } else if (savedIds.length >= MAX_COMPARE) {
+      setNotice(`You can compare up to ${MAX_COMPARE} products. Remove one to add another.`);
     } else {
-      if (compareList.length === 3) return alert("Max 3 products allowed");
-      setCompareList([...compareList, product]);
+      setSavedIds([...savedIds, product.id]);
     }
+  };
+
+  const viewComparison = () => {
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    tableRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   };
 
   const filteredProducts = useMemo(
@@ -72,8 +76,9 @@ export default function App() {
             </div>
             <button
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold text-slate-900 dark:text-slate-50 shadow-sm hover:shadow focus:outline-none focus:ring-2 focus:ring-sky-400/50"
-              onClick={() => setDark((d) => !d)}
-              aria-label="Toggle dark mode"
+              onClick={() => setTheme(dark ? "light" : "dark")}
+              aria-pressed={dark}
+              aria-label="Dark mode"
             >
               <span className="text-lg" aria-hidden>{dark ? "🌙" : "☀️"}</span>
               <span className="hidden sm:inline">{dark ? "Dark" : "Light"} mode</span>
@@ -111,7 +116,7 @@ export default function App() {
               Showing {filteredProducts.length} of {products.length} products
             </span>
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700">
-              Auto-scroll activates when two products are selected
+              Pick 2–{MAX_COMPARE} products to compare · {compareList.length} selected
             </span>
           </div>
         </header>
@@ -124,6 +129,7 @@ export default function App() {
                 product={product}
                 compareList={compareList}
                 toggleCompare={toggleCompare}
+                limitReached={compareList.length >= MAX_COMPARE}
               />
             ))}
           </div>
@@ -144,22 +150,31 @@ export default function App() {
         )}
 
         {compareList.length >= 2 && (
-          <div className="mt-10 mb-6" id="comparison-table">
-            <CompareBar
-              compareList={compareList}
-              clear={() => setCompareList([])}
-              remove={(id) => setCompareList(compareList.filter((p) => p.id !== id))}
-              onClick={() => {
-                const table = document.getElementById("main-comparison-table");
-                if (table) table.scrollIntoView({ behavior: "smooth", block: "center" });
-              }}
-            />
-            <div className="w-full mt-4">
-              <CompareTable compareList={compareList} tableId="main-comparison-table" />
-            </div>
-          </div>
+          <section className="mt-10 mb-28 scroll-mt-6" ref={tableRef} aria-label="Product comparison">
+            <CompareTable compareList={compareList} />
+          </section>
         )}
       </div>
+
+      {compareList.length >= 1 && (
+        <CompareBar
+          compareList={compareList}
+          max={MAX_COMPARE}
+          clear={() => setSavedIds([])}
+          remove={(id) => setSavedIds(savedIds.filter((x) => x !== id))}
+          onView={viewComparison}
+        />
+      )}
+
+      <p
+        role="status"
+        aria-live="polite"
+        className={`fixed left-1/2 top-4 z-50 -translate-x-1/2 rounded-full bg-slate-900 px-5 py-2.5 text-sm font-medium text-white shadow-lg transition dark:bg-white dark:text-slate-900 ${
+          notice ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
+      >
+        {notice}
+      </p>
     </div>
   );
 }

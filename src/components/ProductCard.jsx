@@ -1,6 +1,6 @@
 import { FaBatteryThreeQuarters, FaMobileScreen, FaCamera, FaMicrochip, FaSdCard, FaWeightHanging } from "react-icons/fa6";
 
-export default function ProductCard({ product, compareList, toggleCompare }) {
+export default function ProductCard({ product, compareList, toggleCompare, limitReached }) {
   const isSelected = compareList.some(p => p.id === product.id);
   const fallbackImage = "https://placehold.co/320x320/png?text=Product+Photo&font=Montserrat";
   const iconMap = {
@@ -50,16 +50,10 @@ export default function ProductCard({ product, compareList, toggleCompare }) {
 
       <button
         onClick={() => toggleCompare(product)}
-        className={`relative w-full sm:w-auto px-4 py-2.5 rounded-full font-semibold transition-all ${isSelected ? "bg-sky-600 text-white shadow" : "bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700"} mt-auto`}
-        tabIndex={0}
+        className={`relative w-full sm:w-auto px-4 py-2.5 rounded-full font-semibold transition-all ${isSelected ? "bg-sky-600 text-white shadow" : limitReached ? "bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500" : "bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700"} mt-auto`}
         aria-pressed={isSelected}
         aria-label={isSelected ? `Remove ${product.name} from comparison` : `Add ${product.name} to comparison`}
-        onKeyDown={e => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            toggleCompare(product);
-          }
-        }}
+        title={!isSelected && limitReached ? "Comparison is full — remove a product first" : undefined}
       >
         <span className="flex items-center justify-center gap-2">
           {isSelected ? "Remove" : "Add to Compare"}
