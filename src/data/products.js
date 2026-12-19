@@ -21,7 +21,7 @@ export const products = [
     brand: "Samsung",
     price: "₹74,900",
     image:
-      "https://images.unsplash.com/photo-1523475472560-d2df97ec485c?auto=format&fit=crop&w=1000&q=85",
+      "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?auto=format&fit=crop&w=1000&q=85",
     features: [
       { label: "Battery", value: "22 hrs" },
       { label: "Screen", value: "6.2" },
@@ -53,7 +53,7 @@ export const products = [
     brand: "OnePlus",
     price: "₹69,945",
     image:
-      "https://images.unsplash.com/photo-1512499617640-c2f999098c01?auto=format&fit=crop&w=1000&q=85",
+      "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=1000&q=85",
     features: [
       { label: "Battery", value: "26 hrs" },
       { label: "Screen", value: "6.7" },
@@ -69,7 +69,7 @@ export const products = [
     brand: "Xiaomi",
     price: "₹64,999",
     image:
-      "https://images.unsplash.com/photo-1511467687858-23d96c32e4ae?auto=format&fit=crop&w=1000&q=85",
+      "https://images.unsplash.com/photo-1601784551446-20c9e07cdbdb?auto=format&fit=crop&w=1000&q=85",
     features: [
       { label: "Battery", value: "25 hrs" },
       { label: "Screen", value: "6.4" },
@@ -85,7 +85,7 @@ export const products = [
     brand: "Nothing",
     price: "₹59,990",
     image:
-      "https://images.unsplash.com/photo-1510552776732-03e61cf4b144?auto=format&fit=crop&w=1000&q=85",
+      "https://images.unsplash.com/photo-1567581935884-3349723552ca?auto=format&fit=crop&w=1000&q=85",
     features: [
       { label: "Battery", value: "23 hrs" },
       { label: "Screen", value: "6.55" },
@@ -117,7 +117,7 @@ export const products = [
     brand: "Realme",
     price: "₹45,999",
     image:
-      "https://images.unsplash.com/photo-1472220625704-91e1462799b2?auto=format&fit=crop&w=1000&q=85",
+      "https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?auto=format&fit=crop&w=1000&q=85",
     features: [
       { label: "Battery", value: "30 hrs" },
       { label: "Screen", value: "6.5" },

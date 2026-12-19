@@ -12,53 +12,75 @@ export default function ProductCard({ product, compareList, toggleCompare, limit
     Weight: FaWeightHanging,
   };
 
+  const Glyph = ({ label }) => {
+    const Icon = iconMap[label];
+    return Icon ? <Icon /> : "•";
+  };
+
   return (
     <div
-      className={`group relative bg-gradient-to-b from-white via-white to-slate-50 dark:from-slate-900 dark:via-slate-900 dark:to-slate-950 rounded-2xl shadow-sm p-5 sm:p-6 text-center transition border ${isSelected ? "border-sky-500 ring-2 ring-sky-100 dark:ring-sky-900/50 shadow-md shadow-sky-100/60 dark:shadow-sky-900/40" : "border-slate-200 dark:border-slate-700 hover:border-sky-300 dark:hover:border-sky-500"} hover:shadow-lg hover:-translate-y-1 duration-200 w-full max-w-xs mx-auto sm:max-w-none backdrop-blur-[2px] flex flex-col h-full`}
+      className={`group relative flex h-full w-full flex-col rounded-3xl border bg-white p-3 transition duration-300 hover:-translate-y-1 dark:bg-ink-800 ${
+        isSelected
+          ? "border-brand-400 shadow-lift ring-4 ring-brand-500/10"
+          : "border-ink-800/5 shadow-soft hover:shadow-lift dark:border-white/10"
+      }`}
     >
-      {isSelected && (
-        <span className="absolute -top-2 -right-2 bg-sky-600 text-white rounded-full px-2 py-1 text-[11px] shadow" title="Selected">Selected</span>
-      )}
-      <div className="flex-1 flex flex-col">
-        <div className="w-full h-32 sm:h-36 flex items-center justify-center mb-4 bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden shadow-inner">
-          <img
-            src={product.image === 'https://via.placeholder.com/150' ? fallbackImage : product.image || fallbackImage}
-            alt={product.name}
-            className="w-full h-full object-cover drop-shadow transition-transform duration-300 group-hover:scale-105"
-            loading="lazy"
-          />
+      <div className="relative mb-4 aspect-[4/3] w-full overflow-hidden rounded-2xl bg-brand-50 dark:bg-ink-700">
+        <img
+          src={product.image === 'https://via.placeholder.com/150' ? fallbackImage : product.image || fallbackImage}
+          alt={product.name}
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          loading="lazy"
+          onError={(e) => {
+            if (e.currentTarget.src !== fallbackImage) e.currentTarget.src = fallbackImage;
+          }}
+        />
+        <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-ink-800 shadow-sm backdrop-blur dark:bg-ink-900/80 dark:text-slate-100">
+          {product.brand}
+        </span>
+        {isSelected && (
+          <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-brand-600 px-2.5 py-1 text-[11px] font-semibold text-white shadow" title="Selected">
+            ✓ Selected
+          </span>
+        )}
+      </div>
+
+      <div className="flex flex-1 flex-col px-2">
+        <div className="mb-3 flex items-baseline justify-between gap-2">
+          <h3 className="truncate font-display text-lg font-bold text-ink-800 dark:text-slate-50">{product.name}</h3>
+          <strong className="shrink-0 font-display text-base font-extrabold text-brand-600 dark:text-brand-300">{product.price}</strong>
         </div>
-        <h3 className="text-base sm:text-lg font-semibold mb-1 text-slate-900 dark:text-slate-50 group-hover:text-sky-700 dark:group-hover:text-sky-300 transition-colors truncate">{product.name}</h3>
-        <p className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-slate-600 dark:text-slate-300 text-xs sm:text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 truncate max-w-full mx-auto">{product.brand}</p>
-        <strong className="block text-sky-600 dark:text-sky-300 mb-3 text-lg sm:text-xl">{product.price}</strong>
-
-
-        <ul className="text-xs sm:text-sm mb-4 text-slate-700 dark:text-slate-200 space-y-1 text-left bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-700 rounded-xl p-3 shadow-[0_1px_0_rgba(0,0,0,0.02)] dark:shadow-none min-h-[136px] overflow-hidden">
+        <ul className="mb-4 grid grid-cols-2 gap-1.5 text-[11px] text-slate-600 dark:text-slate-300 sm:text-xs">
           {product.features && product.features.map((feature, idx) => (
-            <li key={idx} className="flex items-start gap-2">
-              <span className="mt-0.5 text-base leading-none text-sky-600 dark:text-sky-300" aria-hidden>
-                {(() => {
-                  const Icon = iconMap[feature.label];
-                  return Icon ? <Icon /> : "•";
-                })()}
+            <li key={idx} className="flex min-w-0 items-center gap-1.5 rounded-xl bg-slate-50 px-2 py-1.5 dark:bg-white/5">
+              <span className="shrink-0 text-brand-500 dark:text-brand-300" aria-hidden>
+                <Glyph label={feature.label} />
               </span>
-              <span><span className="font-semibold text-slate-900 dark:text-slate-100">{feature.label}:</span> {feature.value}</span>
+              <span className="truncate" title={`${feature.label}: ${feature.value}`}>
+                <span className="sr-only">{feature.label}: </span>
+                {feature.value}
+              </span>
             </li>
           ))}
         </ul>
+        <button
+          onClick={() => toggleCompare(product)}
+          className={`mt-auto mb-1 w-full rounded-2xl px-4 py-2.5 text-sm font-semibold transition-all ${
+            isSelected
+              ? "bg-brand-600 text-white shadow-[0_8px_20px_-10px_rgba(31,138,149,0.9)] hover:bg-brand-700"
+              : limitReached
+              ? "bg-slate-100 text-slate-400 dark:bg-white/5 dark:text-slate-500"
+              : "border border-brand-200 bg-brand-50 text-brand-700 hover:border-brand-400 hover:bg-brand-100 dark:border-brand-400/20 dark:bg-brand-500/10 dark:text-brand-200"
+          }`}
+          aria-pressed={isSelected}
+          aria-label={isSelected ? `Remove ${product.name} from comparison` : `Add ${product.name} to comparison`}
+          title={!isSelected && limitReached ? "Comparison is full — remove a product first" : undefined}
+        >
+          <span className="flex items-center justify-center gap-2">
+            {isSelected ? "Remove" : "+ Add to Compare"}
+          </span>
+        </button>
       </div>
-
-      <button
-        onClick={() => toggleCompare(product)}
-        className={`relative w-full sm:w-auto px-4 py-2.5 rounded-full font-semibold transition-all ${isSelected ? "bg-sky-600 text-white shadow" : limitReached ? "bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500" : "bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700"} mt-auto`}
-        aria-pressed={isSelected}
-        aria-label={isSelected ? `Remove ${product.name} from comparison` : `Add ${product.name} to comparison`}
-        title={!isSelected && limitReached ? "Comparison is full — remove a product first" : undefined}
-      >
-        <span className="flex items-center justify-center gap-2">
-          {isSelected ? "Remove" : "Add to Compare"}
-        </span>
-      </button>
     </div>
   );
 }
