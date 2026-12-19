@@ -14,7 +14,7 @@
   }
 
   body {
-    @apply bg-[#F4F8F9] text-ink-800 antialiased;
+    @apply bg-[#FFFBF4] text-ink-800 antialiased;
   }
 
   .dark body {
@@ -23,7 +23,7 @@
 }
 
 :focus-visible {
-  outline: 2px solid #2aa3ae;
+  outline: 2px solid #e99c28;
   outline-offset: 2px;
 }
 

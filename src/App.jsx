@@ -57,7 +57,7 @@ export default function App() {
   );
 
   return (
-    <div className="relative min-h-screen bg-[#F4F8F9] dark:bg-ink-900 transition-colors duration-300">
+    <div className="relative min-h-screen bg-[#FFFBF4] dark:bg-ink-900 transition-colors duration-300">
       <div className="pointer-events-none fixed inset-0 -z-0 overflow-hidden" aria-hidden="true">
         <div className="absolute -left-40 -top-48 h-[520px] w-[520px] animate-drift rounded-full bg-brand-300/30 blur-3xl dark:bg-brand-600/20" />
         <div className="absolute -bottom-56 -right-40 h-[520px] w-[520px] animate-drift rounded-full bg-accent-300/25 blur-3xl [animation-delay:-9s] dark:bg-accent-600/15" />
@@ -66,7 +66,7 @@ export default function App() {
       <div className="relative max-w-6xl mx-auto p-4 sm:p-6 lg:p-8">
         <nav className="mb-10 flex items-center justify-between sm:mb-12">
           <span className="flex items-center gap-2.5 font-display text-[1.05rem] font-extrabold tracking-tight">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-brand-500 to-accent-500 text-white shadow-[0_8px_18px_-8px_rgba(31,138,149,0.8)]" aria-hidden="true">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-brand-500 to-accent-500 text-white shadow-[0_8px_18px_-8px_rgba(204,128,28,0.8)]" aria-hidden="true">
               <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
                 <rect x="3" y="4" width="7" height="16" rx="2" />
                 <rect x="14" y="4" width="7" height="16" rx="2" />
@@ -110,7 +110,7 @@ export default function App() {
               </svg>
             </div>
             <input
-              className="w-full pl-12 pr-12 py-3.5 sm:py-4 rounded-2xl border border-ink-800/10 dark:border-white/10 bg-white dark:bg-ink-800 text-sm sm:text-base font-medium text-ink-800 dark:text-slate-50 placeholder-slate-400 shadow-soft transition focus:outline-none focus-visible:outline-none focus:border-brand-400 focus:shadow-[0_0_0_5px_rgba(42,163,174,0.12)]"
+              className="w-full pl-12 pr-12 py-3.5 sm:py-4 rounded-2xl border border-ink-800/10 dark:border-white/10 bg-white dark:bg-ink-800 text-sm sm:text-base font-medium text-ink-800 dark:text-slate-50 placeholder-slate-400 shadow-soft transition focus:outline-none focus-visible:outline-none focus:border-brand-400 focus:shadow-[0_0_0_5px_rgba(233,156,40,0.12)]"
               placeholder="Search by product or brand..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
